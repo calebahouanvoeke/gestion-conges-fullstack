@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.entreprise.conges.CongesApplicationTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.31 s -- in com.entreprise.conges.CongesApplicationTests

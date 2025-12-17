@@ -1,0 +1,490 @@
+.team-container {
+  max-width: 1400px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+mat-card-header {
+  background: linear-gradient(135deg, #66bb6a 0%, #9c27b0 100%);
+  color: white;
+  margin: -16px -16px 0 -16px;
+  padding: 20px !important;
+  border-radius: 12px 12px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+mat-card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white !important;
+  font-size: 24px !important;
+  margin: 0 !important;
+}
+
+mat-card-title mat-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.team-stats mat-chip {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 20px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  text-align: center;
+}
+
+.empty-state mat-icon {
+  font-size: 80px;
+  width: 80px;
+  height: 80px;
+  color: #999;
+  opacity: 0.3;
+  margin-bottom: 20px;
+}
+
+.empty-state h3 {
+  font-size: 20px;
+  margin: 0 0 8px 0;
+  color: #333;
+}
+
+.empty-state p {
+  color: #666;
+}
+
+.content-layout {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+  margin-top: 20px;
+  min-height: 600px;
+}
+
+/* Members List */
+.members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 700px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.member-card {
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.member-card:hover {
+  border-color: #9c27b0;
+  box-shadow: 0 2px 8px rgba(156, 39, 176, 0.15);
+}
+
+.member-card.selected {
+  border-color: #9c27b0;
+  background: linear-gradient(135deg, rgba(102, 187, 106, 0.05) 0%, rgba(156, 39, 176, 0.05) 100%);
+}
+
+.member-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.member-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #66bb6a 0%, #9c27b0 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.member-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.member-info strong {
+  font-size: 15px;
+  color: #333;
+}
+
+.member-email {
+  font-size: 13px;
+  color: #666;
+}
+
+.select-icon {
+  color: #999;
+}
+
+.member-card.selected .select-icon {
+  color: #9c27b0;
+}
+
+.member-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #666;
+  background: #f5f5f5;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.stat-item mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: #9c27b0;
+}
+
+.pending-badge {
+  background-color: #fff3cd !important;
+  color: #856404 !important;
+  font-size: 12px !important;
+  height: 24px !important;
+}
+
+/* Member Details */
+.member-details {
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 24px;
+  background: white;
+  overflow-y: auto;
+  max-height: 700px;
+}
+
+.details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.details-header h3 {
+  margin: 0;
+  font-size: 20px;
+  color: #333;
+}
+
+.details-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.detail-section h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  color: #666;
+  margin: 0 0 12px 0;
+}
+
+.detail-section h4 mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  color: #9c27b0;
+}
+
+.info-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: #f9f9f9;
+  border-radius: 8px;
+}
+
+.member-avatar-large {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #66bb6a 0%, #9c27b0 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.member-details-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.member-details-info strong {
+  font-size: 18px;
+  color: #333;
+}
+
+.member-details-info p {
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+}
+
+/* Balance Details */
+.balance-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.balance-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.balance-label {
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+}
+
+.balance-bar {
+  height: 10px;
+  background: #e0e0e0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.balance-used {
+  height: 100%;
+  background: linear-gradient(90deg, #66bb6a 0%, #9c27b0 100%);
+  transition: width 0.3s ease;
+}
+
+.balance-value {
+  font-size: 14px;
+  color: #666;
+}
+
+/* Upcoming Leaves */
+.upcoming-leaves {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.leave-card {
+  padding: 12px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  border-left: 4px solid #66bb6a;
+}
+
+.leave-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.leave-days {
+  font-size: 13px;
+  color: #666;
+  font-weight: 600;
+}
+
+.leave-dates {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #555;
+}
+
+.leave-dates mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: #999;
+}
+
+/* Requests List */
+.requests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.request-item {
+  padding: 12px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  border-left: 4px solid #9c27b0;
+}
+
+.request-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.request-type {
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+}
+
+.request-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #666;
+}
+
+.empty-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+  color: #999;
+}
+
+.empty-tab mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  opacity: 0.3;
+  margin-bottom: 12px;
+}
+
+.empty-state-small {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+  text-align: center;
+  color: #999;
+}
+
+.empty-state-small mat-icon {
+  font-size: 56px;
+  width: 56px;
+  height: 56px;
+  opacity: 0.3;
+  margin-bottom: 12px;
+}
+
+/* Status */
+.status-pending {
+  background-color: #fff3cd !important;
+  color: #856404 !important;
+}
+
+.status-approved {
+  background-color: #d4edda !important;
+  color: #155724 !important;
+}
+
+.status-rejected {
+  background-color: #f8d7da !important;
+  color: #721c24 !important;
+}
+
+.status-cancelled {
+  background-color: #e2e3e5 !important;
+  color: #383d41 !important;
+}
+
+/* No Selection */
+.no-selection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  text-align: center;
+  color: #999;
+}
+
+.no-selection mat-icon {
+  font-size: 80px;
+  width: 80px;
+  height: 80px;
+  opacity: 0.3;
+  margin-bottom: 20px;
+}
+
+.no-selection p {
+  font-size: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .content-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .members-list {
+    max-height: 400px;
+  }
+}
+
+@media (max-width: 768px) {
+  .member-header {
+    flex-wrap: wrap;
+  }
+  
+  .member-stats {
+    width: 100%;
+  }
+}

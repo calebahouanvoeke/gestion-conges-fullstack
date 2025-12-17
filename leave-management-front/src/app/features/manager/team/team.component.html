@@ -1,0 +1,234 @@
+<div class="team-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>people</mat-icon>
+        Mon Équipe
+      </mat-card-title>
+      <div class="team-stats">
+        <mat-chip>{{ teamMembers.length }} membre(s)</mat-chip>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div *ngIf="loading" class="loading">
+        <mat-spinner></mat-spinner>
+        <p>Chargement de l'équipe...</p>
+      </div>
+
+      <div *ngIf="!loading && teamMembers.length === 0" class="empty-state">
+        <mat-icon>group_off</mat-icon>
+        <h3>Aucun membre dans votre équipe</h3>
+        <p>Aucun employé ne vous est rattaché actuellement</p>
+      </div>
+
+      <div *ngIf="!loading && teamMembers.length > 0" class="content-layout">
+        <!-- Liste des membres -->
+        <div class="members-list">
+          <div *ngFor="let member of teamMembers" 
+               class="member-card"
+               [class.selected]="selectedMember?.user?.id === member.user.id"
+               (click)="selectMember(member)">
+            
+            <div class="member-header">
+              <div class="member-avatar">
+                {{ member.user.firstName.charAt(0) }}{{ member.user.lastName.charAt(0) }}
+              </div>
+              <div class="member-info">
+                <strong>{{ member.user.firstName }} {{ member.user.lastName }}</strong>
+                <span class="member-email">{{ member.user.email }}</span>
+              </div>
+              <mat-icon class="select-icon">chevron_right</mat-icon>
+            </div>
+
+            <div class="member-stats">
+              <div class="stat-item" *ngIf="member.balance">
+                <mat-icon>event_available</mat-icon>
+                <span>{{ member.balance.cpRemaining }} CP</span>
+              </div>
+              <div class="stat-item" *ngIf="member.balance">
+                <mat-icon>access_time</mat-icon>
+                <span>{{ member.balance.rttRemaining }} RTT</span>
+              </div>
+              <div class="stat-item" *ngIf="getPendingCount(member) > 0">
+                <mat-chip class="pending-badge">
+                  {{ getPendingCount(member) }} en attente
+                </mat-chip>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Détails du membre -->
+        <div class="member-details" *ngIf="selectedMember">
+          <div class="details-header">
+            <h3>Détails de {{ selectedMember.user.firstName }} {{ selectedMember.user.lastName }}</h3>
+            <button mat-icon-button (click)="closeDetails()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+
+          <div class="details-content">
+            <!-- Informations personnelles -->
+            <div class="detail-section">
+              <h4>
+                <mat-icon>person</mat-icon>
+                Informations
+              </h4>
+              <div class="info-card">
+                <div class="member-avatar-large">
+                  {{ selectedMember.user.firstName.charAt(0) }}{{ selectedMember.user.lastName.charAt(0) }}
+                </div>
+                <div class="member-details-info">
+                  <strong>{{ selectedMember.user.firstName }} {{ selectedMember.user.lastName }}</strong>
+                  <p>{{ selectedMember.user.email }}</p>
+                  <mat-chip>{{ selectedMember.user.role }}</mat-chip>
+                </div>
+              </div>
+            </div>
+
+            <!-- Solde de congés -->
+            <div class="detail-section" *ngIf="selectedMember.balance">
+              <h4>
+                <mat-icon>account_balance</mat-icon>
+                Solde de congés {{ selectedMember.balance.year }}
+              </h4>
+              <div class="balance-details">
+                <div class="balance-item">
+                  <span class="balance-label">Congés Payés</span>
+                  <div class="balance-bar">
+                    <div class="balance-used" 
+                         [style.width.%]="getBalancePercentage(selectedMember.balance.cpUsed, selectedMember.balance.cpBalance)">
+                    </div>
+                  </div>
+                  <span class="balance-value">
+                    {{ selectedMember.balance.cpRemaining }} / {{ selectedMember.balance.cpBalance }} jours restants
+                  </span>
+                </div>
+                
+                <div class="balance-item">
+                  <span class="balance-label">RTT</span>
+                  <div class="balance-bar">
+                    <div class="balance-used" 
+                         [style.width.%]="getBalancePercentage(selectedMember.balance.rttUsed, selectedMember.balance.rttBalance)">
+                    </div>
+                  </div>
+                  <span class="balance-value">
+                    {{ selectedMember.balance.rttRemaining }} / {{ selectedMember.balance.rttBalance }} jours restants
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prochains congés -->
+            <div class="detail-section" *ngIf="selectedMember.upcomingLeaves && selectedMember.upcomingLeaves.length > 0">
+              <h4>
+                <mat-icon>event</mat-icon>
+                Prochains congés validés
+              </h4>
+              <div class="upcoming-leaves">
+                <div *ngFor="let leave of selectedMember.upcomingLeaves" class="leave-card">
+                  <div class="leave-header">
+                    <mat-chip>{{ leaveTypeLabels[leave.type] }}</mat-chip>
+                    <span class="leave-days">{{ leave.totalDays }} jour(s)</span>
+                  </div>
+                  <div class="leave-dates">
+                    <mat-icon>calendar_today</mat-icon>
+                    <span>{{ formatDateRange(leave.startDate, leave.endDate) }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Historique des demandes -->
+            <div class="detail-section" *ngIf="selectedMember.requests && selectedMember.requests.length > 0">
+              <h4>
+                <mat-icon>history</mat-icon>
+                Historique des demandes ({{ selectedMember.requests.length }})
+              </h4>
+              
+              <mat-tab-group>
+                <mat-tab label="Toutes">
+                  <div class="requests-list">
+                    <div *ngFor="let request of selectedMember.requests" class="request-item">
+                      <div class="request-header">
+                        <span class="request-type">{{ leaveTypeLabels[request.type] }}</span>
+                        <mat-chip [ngClass]="getStatusClass(request.status!)">
+                          {{ leaveStatusLabels[request.status!] }}
+                        </mat-chip>
+                      </div>
+                      <div class="request-info">
+                        <span>{{ formatDateRange(request.startDate, request.endDate) }}</span>
+                        <span>{{ request.totalDays }} jour(s)</span>
+                      </div>
+                    </div>
+                  </div>
+                </mat-tab>
+
+                <mat-tab label="En attente">
+                  <div class="requests-list">
+<div *ngFor="let request of getPendingRequests(selectedMember!)" 
+     class="request-item">
+                      <div class="request-header">
+                        <span class="request-type">{{ leaveTypeLabels[request.type] }}</span>
+                        <mat-chip class="status-pending">
+                          {{ leaveStatusLabels[request.status!] }}
+                        </mat-chip>
+                      </div>
+                      <div class="request-info">
+                        <span>{{ formatDateRange(request.startDate, request.endDate) }}</span>
+                        <span>{{ request.totalDays }} jour(s)</span>
+                      </div>
+                    </div>
+<div *ngIf="getPendingRequests(selectedMember!).length === 0" 
+     class="empty-tab">
+                      <mat-icon>check_circle</mat-icon>
+                      <p>Aucune demande en attente</p>
+                    </div>
+                  </div>
+                </mat-tab>
+
+                <mat-tab label="Validées">
+                  <div class="requests-list">
+<div *ngFor="let request of getApprovedRequests(selectedMember!)" 
+     class="request-item">
+                      <div class="request-header">
+                        <span class="request-type">{{ leaveTypeLabels[request.type] }}</span>
+                        <mat-chip class="status-approved">
+                          {{ leaveStatusLabels[request.status!] }}
+                        </mat-chip>
+                      </div>
+                      <div class="request-info">
+                        <span>{{ formatDateRange(request.startDate, request.endDate) }}</span>
+                        <span>{{ request.totalDays }} jour(s)</span>
+                      </div>
+                    </div>
+<div *ngIf="getApprovedRequests(selectedMember!).length === 0" 
+     class="empty-tab">
+                      <mat-icon>event_available</mat-icon>
+                      <p>Aucune demande validée</p>
+                    </div>
+                  </div>
+                </mat-tab>
+              </mat-tab-group>
+            </div>
+
+            <!-- Message si pas de demandes -->
+            <div class="detail-section" *ngIf="!selectedMember.requests || selectedMember.requests.length === 0">
+              <div class="empty-state-small">
+                <mat-icon>inbox</mat-icon>
+                <p>Aucune demande de congé pour le moment</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message si aucune sélection -->
+        <div class="no-selection" *ngIf="!selectedMember">
+          <mat-icon>touch_app</mat-icon>
+          <p>Sélectionnez un membre pour voir ses détails</p>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

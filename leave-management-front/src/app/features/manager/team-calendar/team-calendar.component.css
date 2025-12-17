@@ -1,0 +1,269 @@
+.calendar-container {
+  max-width: 1400px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+mat-card-header {
+  background: linear-gradient(135deg, #66bb6a 0%, #9c27b0 100%);
+  color: white;
+  margin: -16px -16px 0 -16px;
+  padding: 20px !important;
+  border-radius: 12px 12px 0 0;
+}
+
+mat-card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white !important;
+  font-size: 24px !important;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 20px;
+  gap: 20px;
+}
+
+.calendar-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.month-navigation {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.month-selector {
+  display: flex;
+  gap: 12px;
+}
+
+.month-selector mat-form-field {
+  width: 150px;
+}
+
+.calendar-grid {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.calendar-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: #f5f5f5;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.calendar-weekday {
+  padding: 12px;
+  text-align: center;
+  font-weight: 600;
+  color: #666;
+  font-size: 14px;
+}
+
+.calendar-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.calendar-week:last-child {
+  border-bottom: none;
+}
+
+.calendar-day {
+  min-height: 100px;
+  padding: 8px;
+  border-right: 1px solid #e0e0e0;
+  background: white;
+  transition: background 0.2s;
+  position: relative;
+}
+
+.calendar-day:nth-child(7n) {
+  border-right: none;
+}
+
+.calendar-day:hover {
+  background: #f9f9f9;
+}
+
+.calendar-day.other-month {
+  background: #fafafa;
+  color: #999;
+}
+
+.calendar-day.weekend {
+  background: #f5f5f5;
+}
+
+.calendar-day.today {
+  background: #e8f5e9;
+  border: 2px solid #66bb6a;
+}
+
+.calendar-day.has-leaves {
+  background: #fff9f0;
+}
+
+.day-number {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.calendar-day.other-month .day-number {
+  color: #999;
+}
+
+.day-leaves {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.leave-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 3px solid #9c27b0;
+}
+
+.leave-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.more-leaves {
+  padding: 2px 6px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  font-size: 10px;
+  text-align: center;
+  color: #666;
+  font-weight: 600;
+}
+
+.calendar-legend {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+  padding: 16px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-color {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid #e0e0e0;
+}
+
+.today-color {
+  background: #e8f5e9;
+  border-color: #66bb6a;
+}
+
+.weekend-color {
+  background: #f5f5f5;
+}
+
+.leave-color {
+  background: #fff9f0;
+}
+
+@media (max-width: 768px) {
+  .calendar-day {
+    min-height: 80px;
+    font-size: 12px;
+  }
+  
+  .month-selector mat-form-field {
+    width: 120px;
+  }
+}
+
+.calendar-legend {
+  margin-top: 20px;
+  padding: 20px;
+  background: #f9f9f9;
+  border-radius: 8px;
+}
+
+.calendar-legend h4 {
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.legend-filters {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.legend-items {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.month-stats {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.stats-grid-small {
+  display: flex;
+  gap: 24px;
+  margin-top: 12px;
+}
+
+.stats-grid-small .stat-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #666;
+}
+
+.stats-grid-small mat-icon {
+  color: #9c27b0;
+  font-size: 20px;
+}

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmation de demande</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .header {
+      background: linear-gradient(135deg, #66bb6a 0%, #9c27b0 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+      border-radius: 8px 8px 0 0;
+    }
+    .content {
+      background: #fff;
+      padding: 30px;
+      border: 1px solid #e0e0e0;
+      border-top: none;
+    }
+    .success-badge {
+      background: #4caf50;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      display: inline-block;
+      margin: 10px 0;
+    }
+    .info-box {
+      background: #f9f9f9;
+      border-left: 4px solid #9c27b0;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 4px;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .info-row:last-child {
+      border-bottom: none;
+    }
+    .label {
+      font-weight: 600;
+      color: #666;
+    }
+    .value {
+      color: #333;
+    }
+    .button {
+      display: inline-block;
+      padding: 12px 30px;
+      background: linear-gradient(135deg, #66bb6a 0%, #9c27b0 100%);
+      color: white !important;
+      text-decoration: none;
+      border-radius: 4px;
+      margin: 20px 0;
+    }
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #999;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+<div class="header">
+  <h1 style="margin: 0;">✅ Demande enregistrée</h1>
+</div>
+
+<div class="content">
+  <p>Bonjour <strong th:text="${employeeName}">Employé</strong>,</p>
+
+  <p>Votre demande de congé a bien été enregistrée et transmise à votre manager pour validation.</p>
+
+  <div style="text-align: center;">
+    <span class="success-badge">En attente de validation</span>
+  </div>
+
+  <div class="info-box">
+    <div class="info-row">
+      <span class="label">Type de congé :</span>
+      <span class="value" th:text="${leaveType}">Congés Payés</span>
+    </div>
+    <div class="info-row">
+      <span class="label">Du :</span>
+      <span class="value" th:text="${startDate}">01/01/2025</span>
+    </div>
+    <div class="info-row">
+      <span class="label">Au :</span>
+      <span class="value" th:text="${endDate}">05/01/2025</span>
+    </div>
+    <div class="info-row">
+      <span class="label">Durée :</span>
+      <span class="value"><strong th:text="${totalDays}">5</strong> jour(s)</span>
+    </div>
+  </div>
+
+  <p style="color: #666; font-size: 14px;">
+    Vous recevrez une notification dès que votre manager aura traité votre demande.
+  </p>
+
+  <div style="text-align: center;">
+    <a th:href="${requestUrl}" class="button">
+      Voir mes demandes
+    </a>
+  </div>
+</div>
+
+<div class="footer">
+  <p>Cet email a été envoyé automatiquement par le système de gestion des congés.</p>
+  <p>Merci de ne pas répondre à cet email.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+.users-management-container {
+  max-width: 1400px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+mat-card-header {
+  background: linear-gradient(135deg, #66bb6a 0%, #9c27b0 100%);
+  color: white;
+  margin: -16px -16px 0 -16px;
+  padding: 20px !important;
+  border-radius: 12px 12px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+mat-card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white !important;
+  font-size: 24px !important;
+  margin: 0 !important;
+}
+
+mat-card-header button {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Form */
+.user-form {
+  background: #f9f9f9;
+  border-radius: 8px;
+  padding: 24px;
+  margin: 20px 0;
+  border: 2px solid #e0e0e0;
+}
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.form-header h3 {
+  margin: 0;
+  font-size: 20px;
+  color: #333;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 2px solid #e0e0e0;
+}
+
+.form-actions button {
+  min-width: 120px;
+}
+
+/* Table */
+.users-table {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.users-table th {
+  background: #f5f5f5;
+  font-weight: 600;
+  color: #333;
+}
+
+.users-table td, .users-table th {
+  padding: 16px !important;
+}
+
+.users-table tr:hover {
+  background: #f9f9f9;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #66bb6a 0%, #9c27b0 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* Roles */
+.role-admin {
+  background-color: #f44336 !important;
+  color: white !important;
+}
+
+.role-manager {
+  background-color: #2196f3 !important;
+  color: white !important;
+}
+
+.role-employee {
+  background-color: #4caf50 !important;
+  color: white !important;
+}
+
+/* Loading & Empty */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 20px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80px 20px;
+  color: #999;
+}
+
+.empty-state mat-icon {
+  font-size: 80px;
+  width: 80px;
+  height: 80px;
+  opacity: 0.3;
+  margin-bottom: 20px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .users-table {
+    font-size: 14px;
+  }
+  
+  mat-card-header {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+}

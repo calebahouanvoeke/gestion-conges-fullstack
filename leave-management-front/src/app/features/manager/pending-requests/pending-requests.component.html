@@ -1,0 +1,190 @@
+<div class="pending-requests-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>fact_check</mat-icon>
+        Demandes en attente de validation
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div *ngIf="loading" class="loading">
+        <mat-spinner></mat-spinner>
+        <p>Chargement des demandes...</p>
+      </div>
+
+      <div *ngIf="!loading && pendingRequests.length === 0" class="empty-state">
+        <mat-icon>check_circle</mat-icon>
+        <h3>Aucune demande en attente</h3>
+        <p>Toutes les demandes ont été traitées !</p>
+      </div>
+
+      <div *ngIf="!loading && pendingRequests.length > 0" class="content-layout">
+        <!-- Liste des demandes -->
+        <div class="requests-list">
+          <div *ngFor="let request of pendingRequests" 
+               class="request-card"
+               [class.selected]="selectedRequest?.id === request.id"
+               (click)="selectRequest(request)">
+            
+            <div class="request-header">
+              <div class="user-info">
+                <div class="user-avatar">{{ request.userFullName?.charAt(0) }}</div>
+                <div>
+                  <strong>{{ request.userFullName }}</strong>
+                  <span class="request-type">{{ leaveTypeLabels[request.type] }}</span>
+                </div>
+              </div>
+              <mat-icon class="select-icon">chevron_right</mat-icon>
+            </div>
+
+            <div class="request-body">
+              <div class="request-dates">
+                <mat-icon>calendar_today</mat-icon>
+                <span>{{ formatDateRange(request.startDate, request.endDate) }}</span>
+              </div>
+              <mat-chip class="request-days">{{ request.totalDays }} jour(s)</mat-chip>
+            </div>
+          </div>
+        </div>
+
+        <!-- Détails et actions -->
+        <div class="request-details" *ngIf="selectedRequest">
+          <div class="details-header">
+            <h3>Détails de la demande</h3>
+            <button mat-icon-button (click)="cancelSelection()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+
+          <div class="details-content">
+            <!-- Informations employé -->
+            <div class="detail-section">
+              <h4>
+                <mat-icon>person</mat-icon>
+                Employé
+              </h4>
+              <div class="employee-card">
+                <div class="user-avatar-large">{{ selectedRequest.userFullName?.charAt(0) }}</div>
+                <div>
+                  <strong>{{ selectedRequest.userFullName }}</strong>
+                  <p>Demande créée le {{ selectedRequest.createdAt | date:'dd/MM/yyyy à HH:mm' }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Informations congé -->
+            <div class="detail-section">
+              <h4>
+                <mat-icon>event</mat-icon>
+                Informations
+              </h4>
+              <div class="info-grid">
+                <div class="info-item">
+                  <span class="label">Type:</span>
+                  <mat-chip>{{ leaveTypeLabels[selectedRequest.type] }}</mat-chip>
+                </div>
+                <div class="info-item">
+                  <span class="label">Période:</span>
+                  <span>{{ formatDateRange(selectedRequest.startDate, selectedRequest.endDate) }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">Durée:</span>
+                  <span><strong>{{ selectedRequest.totalDays }}</strong> jour(s) ouvré(s)</span>
+                </div>
+                <div class="info-item" *ngIf="selectedRequest.halfDayStart || selectedRequest.halfDayEnd">
+                  <span class="label">Demi-journées:</span>
+                  <span>
+                    <mat-icon *ngIf="selectedRequest.halfDayStart">check</mat-icon> Début
+                    <mat-icon *ngIf="selectedRequest.halfDayEnd">check</mat-icon> Fin
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Motif -->
+            <div class="detail-section">
+              <h4>
+                <mat-icon>description</mat-icon>
+                Motif
+              </h4>
+              <div class="reason-box">
+                {{ selectedRequest.reason }}
+              </div>
+            </div>
+
+            <!-- Après la section Motif, ajoutez -->
+<div class="detail-section" *ngIf="selectedRequest.attachments && selectedRequest.attachments.length > 0">
+  <h4>
+    <mat-icon>attach_file</mat-icon>
+    Pièces jointes ({{ selectedRequest.attachments.length }})
+  </h4>
+  <div class="attachments-list">
+    <div *ngFor="let attachment of selectedRequest.attachments" class="attachment-item">
+      <mat-icon [style.color]="'#9c27b0'">
+        {{ getFileIcon(attachment.fileType) }}
+      </mat-icon>
+      <div class="attachment-info">
+        <strong>{{ attachment.fileName }}</strong>
+        <span>{{ formatFileSize(attachment.fileSize) }}</span>
+      </div>
+      <div class="attachment-actions">
+        <button mat-icon-button (click)="viewAttachment(attachment.id)" matTooltip="Visualiser">
+          <mat-icon>visibility</mat-icon>
+        </button>
+        <button mat-icon-button (click)="downloadAttachment(attachment.id, attachment.fileName)" 
+                matTooltip="Télécharger">
+          <mat-icon>download</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+            <!-- Commentaire -->
+            <div class="detail-section">
+              <h4>
+                <mat-icon>comment</mat-icon>
+                Votre commentaire
+              </h4>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Commentaire (obligatoire)</mat-label>
+                <textarea matInput 
+                          [(ngModel)]="comment" 
+                          rows="4"
+                          placeholder="Ajoutez un commentaire pour l'employé..."></textarea>
+              </mat-form-field>
+            </div>
+
+            <!-- Actions -->
+            <div class="actions-section">
+              <button mat-raised-button 
+                      color="warn" 
+                      (click)="rejectRequest()"
+                      [disabled]="processing || !comment.trim()">
+                <mat-spinner *ngIf="processing" diameter="20"></mat-spinner>
+                <mat-icon *ngIf="!processing">cancel</mat-icon>
+                <span *ngIf="!processing">Rejeter</span>
+              </button>
+              
+              <button mat-raised-button 
+                      color="primary" 
+                      (click)="approveRequest()"
+                      [disabled]="processing || !comment.trim()">
+                <mat-spinner *ngIf="processing" diameter="20"></mat-spinner>
+                <mat-icon *ngIf="!processing">check_circle</mat-icon>
+                <span *ngIf="!processing">Approuver</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message si aucune sélection -->
+        <div class="no-selection" *ngIf="!selectedRequest">
+          <mat-icon>touch_app</mat-icon>
+          <p>Sélectionnez une demande pour voir les détails</p>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

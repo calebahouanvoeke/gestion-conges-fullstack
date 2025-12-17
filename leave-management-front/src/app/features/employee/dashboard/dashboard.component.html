@@ -1,0 +1,114 @@
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h1>Tableau de bord</h1>
+    <p>Bienvenue, {{ currentUser?.firstName }} {{ currentUser?.lastName }}</p>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <mat-spinner></mat-spinner>
+    <p>Chargement des données...</p>
+  </div>
+
+  <div *ngIf="!loading" class="dashboard-content">
+    <div class="quick-actions">
+      <button mat-raised-button color="primary" (click)="navigateToNewRequest()">
+        <mat-icon>add</mat-icon>
+        Nouvelle demande
+      </button>
+      <button mat-raised-button color="accent" (click)="navigateToMyRequests()">
+        <mat-icon>list</mat-icon>
+        Mes demandes
+      </button>
+    </div>
+
+    <div class="cards-grid">
+      <!-- Balance Card -->
+      <mat-card class="balance-card">
+        <mat-card-header>
+          <mat-card-title>Solde de congés</mat-card-title>
+          <mat-chip>{{ leaveBalance?.year }}</mat-chip>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="balance-item">
+            <span class="balance-label">Congés Payés</span>
+            <div class="balance-bar">
+              <div class="balance-used" 
+                   [style.width.%]="getBalancePercentage(leaveBalance?.cpUsed || 0, leaveBalance?.cpBalance || 1)">
+              </div>
+            </div>
+            <span class="balance-value">
+              {{ leaveBalance?.cpRemaining }} / {{ leaveBalance?.cpBalance }} jours
+            </span>
+          </div>
+          
+          <div class="balance-item">
+            <span class="balance-label">RTT</span>
+            <div class="balance-bar">
+              <div class="balance-used" 
+                   [style.width.%]="getBalancePercentage(leaveBalance?.rttUsed || 0, leaveBalance?.rttBalance || 1)">
+              </div>
+            </div>
+            <span class="balance-value">
+              {{ leaveBalance?.rttRemaining }} / {{ leaveBalance?.rttBalance }} jours
+            </span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Upcoming Leaves Card -->
+      <mat-card class="upcoming-card">
+        <mat-card-header>
+          <mat-card-title>Prochains congés</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div *ngIf="upcomingLeaves.length === 0" class="empty-state">
+            <mat-icon>event_available</mat-icon>
+            <p>Aucun congé planifié</p>
+          </div>
+          
+          <div *ngFor="let leave of upcomingLeaves" class="leave-item">
+            <div class="leave-dates">
+              <span class="date-start">{{ leave.startDate | date:'dd/MM' }}</span>
+              <mat-icon>arrow_forward</mat-icon>
+              <span class="date-end">{{ leave.endDate | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="leave-info">
+              <mat-chip>{{ leaveTypeLabels[leave.type] }}</mat-chip>
+              <span class="leave-days">{{ leave.totalDays }} jour(s)</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Recent Requests Card -->
+      <mat-card class="recent-card">
+        <mat-card-header>
+          <mat-card-title>Demandes récentes</mat-card-title>
+          <button mat-button color="primary" (click)="navigateToMyRequests()">Voir tout</button>
+        </mat-card-header>
+        <mat-card-content>
+          <div *ngIf="recentRequests.length === 0" class="empty-state">
+            <mat-icon>inbox</mat-icon>
+            <p>Aucune demande</p>
+          </div>
+          
+          <div *ngFor="let request of recentRequests" class="request-item">
+            <div class="request-header">
+              <span class="request-type">{{ leaveTypeLabels[request.type] }}</span>
+              <mat-chip [ngClass]="getStatusClass(request.status!)">
+                {{ leaveStatusLabels[request.status!] }}
+              </mat-chip>
+            </div>
+            <div class="request-details">
+              <span class="request-dates">
+                Du {{ request.startDate | date:'dd/MM/yyyy' }} 
+                au {{ request.endDate | date:'dd/MM/yyyy' }}
+              </span>
+              <span class="request-days">{{ request.totalDays }} jour(s)</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

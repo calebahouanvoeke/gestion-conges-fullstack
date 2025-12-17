@@ -1,0 +1,141 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.navbar-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: 600;
+  color: white;
+}
+
+.navbar-brand mat-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.navbar-menu {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  justify-content: center;
+}
+
+.navbar-menu a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  height: 48px;
+  color: white;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.navbar-menu a:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.navbar-menu a mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.navbar-menu a.active {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+}
+
+.user-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.avatar-text {
+  font-weight: 700;
+  font-size: 16px;
+  color: white;
+  letter-spacing: 1px;
+}
+
+.user-menu-header {
+  padding: 20px 16px;
+  text-align: center;
+  background: linear-gradient(135deg, #66bb6a 0%, #9c27b0 100%);
+  color: white;
+}
+
+.user-avatar-large {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  font-weight: 700;
+  font-size: 24px;
+  color: white;
+  border: 3px solid white;
+}
+
+.user-name {
+  font-weight: 600;
+  font-size: 16px;
+  margin: 0 0 4px 0;
+  color: white;
+}
+
+.user-email {
+  font-size: 13px;
+  margin: 0 0 8px 0;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.user-role {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
+  font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .navbar-menu span {
+    display: none;
+  }
+  
+  .navbar-brand span {
+    display: none;
+  }
+}

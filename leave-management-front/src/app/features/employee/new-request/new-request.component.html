@@ -1,0 +1,185 @@
+<div class="new-request-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>{{ getPageIcon() }}</mat-icon>
+        {{ getPageTitle() }}
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Balance Info -->
+      <div class="balance-info" *ngIf="balance && !isEditMode">
+        <div class="balance-item">
+          <span class="label">Congés Payés restants:</span>
+          <span class="value">{{ balance.cpRemaining }} jours</span>
+        </div>
+        <div class="balance-item">
+          <span class="label">RTT restants:</span>
+          <span class="value">{{ balance.rttRemaining }} jours</span>
+        </div>
+      </div>
+
+      <form [formGroup]="requestForm" (ngSubmit)="onSubmit()">
+        <!-- Type de congé -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Type de congé</mat-label>
+          <mat-select formControlName="type">
+            <mat-option *ngFor="let type of leaveTypes" [value]="type.value">
+              {{ type.label }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="requestForm.get('type')?.hasError('required')">
+            Le type est requis
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Dates -->
+        <div class="date-row">
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Date de début</mat-label>
+            <input matInput [matDatepicker]="startPicker" formControlName="startDate" [min]="minDate">
+            <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+            <mat-error *ngIf="requestForm.get('startDate')?.hasError('required')">
+              La date de début est requise
+            </mat-error>
+            <mat-error *ngIf="requestForm.get('startDate')?.hasError('dateInPast')">
+              La date ne peut pas être dans le passé
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Date de fin</mat-label>
+            <input matInput [matDatepicker]="endPicker" formControlName="endDate" 
+                   [min]="requestForm.get('startDate')?.value || minDate">
+            <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+            <mat-datepicker #endPicker></mat-datepicker>
+            <mat-error *ngIf="requestForm.get('endDate')?.hasError('required')">
+              La date de fin est requise
+            </mat-error>
+            <mat-error *ngIf="requestForm.hasError('invalidDateRange')">
+              La date de fin doit être après la date de début
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- Demi-journées -->
+        <div class="checkbox-row">
+          <mat-checkbox formControlName="halfDayStart">
+            Demi-journée début
+          </mat-checkbox>
+          <mat-checkbox formControlName="halfDayEnd">
+            Demi-journée fin
+          </mat-checkbox>
+        </div>
+
+        <!-- Jours calculés -->
+        <div class="calculated-days" *ngIf="calculatedDays > 0" 
+             [style.background]="getBalanceStatus().color === 'green' ? '#e8f5e9' : '#ffebee'" 
+             [style.border-left-color]="getBalanceStatus().color === 'green' ? '#66bb6a' : '#f44336'">
+          <mat-icon [style.color]="getBalanceStatus().color === 'green' ? '#66bb6a' : '#f44336'">
+            {{ getBalanceStatus().icon }}
+          </mat-icon>
+          <span>Durée: <strong>{{ calculatedDays }}</strong> jour(s) ouvré(s)</span>
+          <span class="balance-check" [style.color]="getBalanceStatus().color">
+            {{ getBalanceStatus().message }}
+          </span>
+        </div>
+
+        <!-- Section Pièce jointe -->
+        <div class="attachment-section">
+          <h4>
+            <mat-icon>attach_file</mat-icon>
+            Pièce jointe
+            <mat-chip *ngIf="attachmentRequired" class="required-chip">Obligatoire</mat-chip>
+            <mat-chip *ngIf="!attachmentRequired" class="optional-chip">Optionnelle</mat-chip>
+          </h4>
+
+          <div class="attachment-info" *ngIf="attachmentRequired">
+            <mat-icon>info</mat-icon>
+            <p>Une pièce jointe est obligatoire pour les congés de type 
+               <strong>{{ leaveTypes[requestForm.value.type] }}</strong> 
+               (certificat médical, justificatif, etc.)</p>
+          </div>
+
+          <!-- Pièces jointes existantes (en mode édition) -->
+<div class="existing-attachments" *ngIf="isEditMode && existingAttachments.length > 0">
+  <h5>Pièces jointes actuelles:</h5>
+  <div *ngFor="let attachment of existingAttachments" class="attachment-item">
+    <mat-icon>{{ getFileIcon(attachment.fileType) }}</mat-icon>
+    <div class="attachment-info-item">
+      <strong>{{ attachment.fileName }}</strong>
+      <span>{{ formatFileSize(attachment.fileSize) }}</span>
+    </div>
+    <button mat-icon-button color="warn" 
+            (click)="deleteExistingAttachment(attachment.id); $event.stopPropagation()" 
+            type="button"
+            matTooltip="Supprimer">
+      <mat-icon>delete</mat-icon>
+    </button>
+  </div>
+</div>
+
+          <!-- Upload nouvelle pièce jointe -->
+          <div class="file-upload-area">
+            <input type="file" 
+                   #fileInput 
+                   (change)="onFileSelected($event)" 
+                   accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                   style="display: none;">
+            
+            <div class="file-upload-zone" (click)="fileInput.click()" *ngIf="!selectedFile">
+              <mat-icon>cloud_upload</mat-icon>
+              <p>Cliquez pour {{ isEditMode ? 'ajouter' : 'sélectionner' }} un fichier</p>
+              <span class="file-upload-hint">PDF, JPG, PNG, DOC, DOCX (max 5MB)</span>
+            </div>
+
+            <div class="selected-file" *ngIf="selectedFile">
+              <div class="file-info">
+                <mat-icon>{{ getFileIcon(selectedFile.type) }}</mat-icon>
+                <div class="file-details">
+                  <strong>{{ selectedFile.name }}</strong>
+                  <span>{{ formatFileSize(selectedFile.size) }}</span>
+                </div>
+              </div>
+              <button mat-icon-button (click)="removeFile(); $event.stopPropagation()" type="button">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+
+            <mat-progress-bar *ngIf="isUploading" 
+                              mode="determinate" 
+                              [value]="uploadProgress">
+            </mat-progress-bar>
+          </div>
+        </div>
+
+        <!-- Motif -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Motif de la demande</mat-label>
+          <textarea matInput formControlName="reason" rows="4" 
+                    placeholder="Expliquez brièvement le motif de votre demande..."></textarea>
+          <mat-error *ngIf="requestForm.get('reason')?.hasError('required')">
+            Le motif est requis
+          </mat-error>
+          <mat-error *ngIf="requestForm.get('reason')?.hasError('minlength')">
+            Minimum 10 caractères
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <button mat-button type="button" (click)="cancel()">
+            Annuler
+          </button>
+          <button mat-raised-button color="primary" type="submit" 
+                  [disabled]="loading || requestForm.invalid || !hasEnoughBalance()">
+            <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+            <span *ngIf="!loading">{{ isEditMode ? 'Modifier' : 'Soumettre' }} la demande</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

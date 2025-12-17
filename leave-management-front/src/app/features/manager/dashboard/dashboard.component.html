@@ -1,0 +1,108 @@
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h1>Tableau de bord Manager</h1>
+    <p>Bienvenue, {{ currentUser?.firstName }} {{ currentUser?.lastName }}</p>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <mat-spinner></mat-spinner>
+    <p>Chargement des données...</p>
+  </div>
+
+  <div *ngIf="!loading" class="dashboard-content">
+    <div class="cards-grid">
+      
+      <!-- Card Demandes en attente -->
+      <mat-card class="stat-card pending-card">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon [matBadge]="pendingRequests.length" matBadgeColor="warn">
+              hourglass_empty
+            </mat-icon>
+          </div>
+          <div class="stat-info">
+            <h2>{{ pendingRequests.length }}</h2>
+            <p>Demandes en attente</p>
+          </div>
+          <button mat-raised-button color="primary" (click)="navigateToPendingRequests()">
+            Traiter
+          </button>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Card Mon équipe -->
+      <mat-card class="stat-card team-card">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>people</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h2>{{ teamMembers.length }}</h2>
+            <p>Membres de l'équipe</p>
+          </div>
+          <button mat-raised-button color="accent" (click)="navigateToTeam()">
+            Voir l'équipe
+          </button>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Card Mes demandes personnelles -->
+      <mat-card class="stat-card personal-card">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>person</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h2>Mes congés</h2>
+            <p>Mes demandes personnelles</p>
+          </div>
+          <button mat-raised-button routerLink="['/employee/my-requests']">
+  Consulter
+</button>
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+
+    <!-- Liste des demandes en attente -->
+    <mat-card class="pending-list-card" *ngIf="pendingRequests.length > 0">
+      <mat-card-header>
+        <mat-card-title>Demandes récentes à traiter</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="pending-list">
+          <div *ngFor="let request of pendingRequests.slice(0, 5)" class="pending-item">
+            <div class="pending-user">
+              <div class="user-avatar">{{ request.userFullName?.charAt(0) }}</div>
+              <div class="user-info">
+                <strong>{{ request.userFullName }}</strong>
+                <span class="pending-type">{{ leaveTypeLabels[request.type] }}</span>
+              </div>
+            </div>
+            <div class="pending-details">
+              <div class="pending-dates">
+                <mat-icon>calendar_today</mat-icon>
+                <span>{{ formatDateRange(request.startDate, request.endDate) }}</span>
+              </div>
+              <mat-chip class="pending-days">{{ request.totalDays }} jour(s)</mat-chip>
+            </div>
+          </div>
+        </div>
+        <button mat-button color="primary" (click)="navigateToPendingRequests()" 
+                *ngIf="pendingRequests.length > 5">
+          Voir toutes les demandes ({{ pendingRequests.length }})
+        </button>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Message si aucune demande -->
+    <mat-card class="empty-card" *ngIf="pendingRequests.length === 0">
+      <mat-card-content>
+        <mat-icon>check_circle</mat-icon>
+        <h3>Aucune demande en attente</h3>
+        <p>Toutes les demandes ont été traitées !</p>
+      </mat-card-content>
+    </mat-card>
+
+  </div>
+</div>

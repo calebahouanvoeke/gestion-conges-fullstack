@@ -1,0 +1,359 @@
+<div class="my-requests-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>list</mat-icon>
+        Mes demandes de congés
+      </mat-card-title>
+      <button mat-raised-button color="primary" (click)="newRequest()">
+        <mat-icon>add</mat-icon>
+        Nouvelle demande
+      </button>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div *ngIf="loading" class="loading">
+        <mat-spinner></mat-spinner>
+        <p>Chargement des demandes...</p>
+      </div>
+
+      <mat-tab-group *ngIf="!loading" animationDuration="300ms">
+        <!-- Toutes les demandes -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>list_alt</mat-icon>
+            Toutes ({{ allRequests.length }})
+          </ng-template>
+          <div class="tab-content">
+            <div *ngIf="allRequests.length === 0" class="empty-state">
+              <mat-icon>inbox</mat-icon>
+              <p>Aucune demande</p>
+              <button mat-raised-button color="primary" (click)="newRequest()">
+                Créer une demande
+              </button>
+            </div>
+
+            <div *ngIf="allRequests.length > 0" class="requests-list">
+              <div *ngFor="let request of allRequests" class="request-card">
+                <div class="request-header">
+                  <div class="request-type">
+                    <mat-icon>event</mat-icon>
+                    <span>{{ leaveTypeLabels[request.type] }}</span>
+                  </div>
+                  <mat-chip [ngClass]="getStatusClass(request.status!)">
+                    {{ leaveStatusLabels[request.status!] }}
+                  </mat-chip>
+                </div>
+
+                <div class="request-body">
+                  <div class="request-info">
+                    <div class="info-item">
+                      <mat-icon>calendar_today</mat-icon>
+                      <span>{{ formatDateRange(request.startDate, request.endDate) }}</span>
+                    </div>
+                    <div class="info-item">
+                      <mat-icon>schedule</mat-icon>
+                      <span>{{ request.totalDays }} jour(s)</span>
+                    </div>
+                  </div>
+
+                  <div class="request-reason" *ngIf="request.reason">
+                    <strong>Motif:</strong> {{ request.reason }}
+                  </div>
+
+                  <!-- Section Pièces jointes -->
+                  <div class="attachments-section" *ngIf="request.attachments && request.attachments.length > 0">
+                    <h4>
+                      <mat-icon>attach_file</mat-icon>
+                      Pièces jointes ({{ request.attachments.length }})
+                    </h4>
+                    <div class="attachments-list">
+                      <div *ngFor="let attachment of request.attachments" class="attachment-item">
+                        <mat-icon [style.color]="'#9c27b0'">
+                          {{ getFileIcon(attachment.fileType) }}
+                        </mat-icon>
+                        <div class="attachment-info">
+                          <strong>{{ attachment.fileName }}</strong>
+                          <span>{{ formatFileSize(attachment.fileSize) }}</span>
+                        </div>
+                        <div class="attachment-actions">
+                          <button mat-icon-button (click)="viewAttachment(attachment.id)" matTooltip="Visualiser">
+                            <mat-icon>visibility</mat-icon>
+                          </button>
+                          <button mat-icon-button (click)="downloadAttachment(attachment.id, attachment.fileName)" 
+                                  matTooltip="Télécharger">
+                            <mat-icon>download</mat-icon>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="manager-comment" *ngIf="request.managerComment">
+                    <mat-icon>comment</mat-icon>
+                    <div>
+                      <strong>Commentaire du manager:</strong>
+                      <p>{{ request.managerComment }}</p>
+                      <small *ngIf="request.validatedByName">
+                        Par {{ request.validatedByName }} le {{ request.validatedAt | date:'dd/MM/yyyy à HH:mm' }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="request-actions" *ngIf="canCancel(request)">
+                  <button mat-button color="accent" (click)="editRequest(request)">
+                    <mat-icon>edit</mat-icon>
+                    Modifier
+                  </button>
+                  <button mat-button color="warn" (click)="cancelRequest(request)">
+                    <mat-icon>cancel</mat-icon>
+                    Annuler
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- En attente -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>hourglass_empty</mat-icon>
+            En attente ({{ pendingRequests.length }})
+          </ng-template>
+          <div class="tab-content">
+            <div *ngIf="pendingRequests.length === 0" class="empty-state">
+              <mat-icon>check_circle</mat-icon>
+              <p>Aucune demande en attente</p>
+            </div>
+
+            <div *ngIf="pendingRequests.length > 0" class="requests-list">
+              <div *ngFor="let request of pendingRequests" class="request-card">
+                <div class="request-header">
+                  <div class="request-type">
+                    <mat-icon>event</mat-icon>
+                    <span>{{ leaveTypeLabels[request.type] }}</span>
+                  </div>
+                  <mat-chip class="status-pending">
+                    {{ leaveStatusLabels[request.status!] }}
+                  </mat-chip>
+                </div>
+
+                <div class="request-body">
+                  <div class="request-info">
+                    <div class="info-item">
+                      <mat-icon>calendar_today</mat-icon>
+                      <span>{{ formatDateRange(request.startDate, request.endDate) }}</span>
+                    </div>
+                    <div class="info-item">
+                      <mat-icon>schedule</mat-icon>
+                      <span>{{ request.totalDays }} jour(s)</span>
+                    </div>
+                  </div>
+
+                  <div class="request-reason" *ngIf="request.reason">
+                    <strong>Motif:</strong> {{ request.reason }}
+                  </div>
+
+                  <!-- Section Pièces jointes -->
+                  <div class="attachments-section" *ngIf="request.attachments && request.attachments.length > 0">
+                    <h4>
+                      <mat-icon>attach_file</mat-icon>
+                      Pièces jointes ({{ request.attachments.length }})
+                    </h4>
+                    <div class="attachments-list">
+                      <div *ngFor="let attachment of request.attachments" class="attachment-item">
+                        <mat-icon [style.color]="'#9c27b0'">
+                          {{ getFileIcon(attachment.fileType) }}
+                        </mat-icon>
+                        <div class="attachment-info">
+                          <strong>{{ attachment.fileName }}</strong>
+                          <span>{{ formatFileSize(attachment.fileSize) }}</span>
+                        </div>
+                        <div class="attachment-actions">
+                          <button mat-icon-button (click)="viewAttachment(attachment.id)" matTooltip="Visualiser">
+                            <mat-icon>visibility</mat-icon>
+                          </button>
+                          <button mat-icon-button (click)="downloadAttachment(attachment.id, attachment.fileName)" 
+                                  matTooltip="Télécharger">
+                            <mat-icon>download</mat-icon>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="request-actions">
+                  <button mat-button color="accent" (click)="editRequest(request)">
+                    <mat-icon>edit</mat-icon>
+                    Modifier
+                  </button>
+                  <button mat-button color="warn" (click)="cancelRequest(request)">
+                    <mat-icon>cancel</mat-icon>
+                    Annuler
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Validées -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>check_circle</mat-icon>
+            Validées ({{ approvedRequests.length }})
+          </ng-template>
+          <div class="tab-content">
+            <div *ngIf="approvedRequests.length === 0" class="empty-state">
+              <mat-icon>event_available</mat-icon>
+              <p>Aucune demande validée</p>
+            </div>
+
+            <div *ngIf="approvedRequests.length > 0" class="requests-list">
+              <div *ngFor="let request of approvedRequests" class="request-card approved">
+                <div class="request-header">
+                  <div class="request-type">
+                    <mat-icon>event</mat-icon>
+                    <span>{{ leaveTypeLabels[request.type] }}</span>
+                  </div>
+                  <mat-chip class="status-approved">
+                    {{ leaveStatusLabels[request.status!] }}
+                  </mat-chip>
+                </div>
+
+                <div class="request-body">
+                  <div class="request-info">
+                    <div class="info-item">
+                      <mat-icon>calendar_today</mat-icon>
+                      <span>{{ formatDateRange(request.startDate, request.endDate) }}</span>
+                    </div>
+                    <div class="info-item">
+                      <mat-icon>schedule</mat-icon>
+                      <span>{{ request.totalDays }} jour(s)</span>
+                    </div>
+                  </div>
+
+                  <!-- Section Pièces jointes -->
+                  <div class="attachments-section" *ngIf="request.attachments && request.attachments.length > 0">
+                    <h4>
+                      <mat-icon>attach_file</mat-icon>
+                      Pièces jointes ({{ request.attachments.length }})
+                    </h4>
+                    <div class="attachments-list">
+                      <div *ngFor="let attachment of request.attachments" class="attachment-item">
+                        <mat-icon [style.color]="'#9c27b0'">
+                          {{ getFileIcon(attachment.fileType) }}
+                        </mat-icon>
+                        <div class="attachment-info">
+                          <strong>{{ attachment.fileName }}</strong>
+                          <span>{{ formatFileSize(attachment.fileSize) }}</span>
+                        </div>
+                        <div class="attachment-actions">
+                          <button mat-icon-button (click)="viewAttachment(attachment.id)" matTooltip="Visualiser">
+                            <mat-icon>visibility</mat-icon>
+                          </button>
+                          <button mat-icon-button (click)="downloadAttachment(attachment.id, attachment.fileName)" 
+                                  matTooltip="Télécharger">
+                            <mat-icon>download</mat-icon>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="manager-comment" *ngIf="request.managerComment">
+                    <mat-icon>comment</mat-icon>
+                    <div>
+                      <strong>Commentaire:</strong>
+                      <p>{{ request.managerComment }}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Rejetées -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>cancel</mat-icon>
+            Rejetées ({{ rejectedRequests.length }})
+          </ng-template>
+          <div class="tab-content">
+            <div *ngIf="rejectedRequests.length === 0" class="empty-state">
+              <mat-icon>thumb_up</mat-icon>
+              <p>Aucune demande rejetée</p>
+            </div>
+
+            <div *ngIf="rejectedRequests.length > 0" class="requests-list">
+              <div *ngFor="let request of rejectedRequests" class="request-card rejected">
+                <div class="request-header">
+                  <div class="request-type">
+                    <mat-icon>event</mat-icon>
+                    <span>{{ leaveTypeLabels[request.type] }}</span>
+                  </div>
+                  <mat-chip class="status-rejected">
+                    {{ leaveStatusLabels[request.status!] }}
+                  </mat-chip>
+                </div>
+
+                <div class="request-body">
+                  <div class="request-info">
+                    <div class="info-item">
+                      <mat-icon>calendar_today</mat-icon>
+                      <span>{{ formatDateRange(request.startDate, request.endDate) }}</span>
+                    </div>
+                    <div class="info-item">
+                      <mat-icon>schedule</mat-icon>
+                      <span>{{ request.totalDays }} jour(s)</span>
+                    </div>
+                  </div>
+
+                  <!-- Section Pièces jointes -->
+                  <div class="attachments-section" *ngIf="request.attachments && request.attachments.length > 0">
+                    <h4>
+                      <mat-icon>attach_file</mat-icon>
+                      Pièces jointes ({{ request.attachments.length }})
+                    </h4>
+                    <div class="attachments-list">
+                      <div *ngFor="let attachment of request.attachments" class="attachment-item">
+                        <mat-icon [style.color]="'#9c27b0'">
+                          {{ getFileIcon(attachment.fileType) }}
+                        </mat-icon>
+                        <div class="attachment-info">
+                          <strong>{{ attachment.fileName }}</strong>
+                          <span>{{ formatFileSize(attachment.fileSize) }}</span>
+                        </div>
+                        <div class="attachment-actions">
+                          <button mat-icon-button (click)="viewAttachment(attachment.id)" matTooltip="Visualiser">
+                            <mat-icon>visibility</mat-icon>
+                          </button>
+                          <button mat-icon-button (click)="downloadAttachment(attachment.id, attachment.fileName)" 
+                                  matTooltip="Télécharger">
+                            <mat-icon>download</mat-icon>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="manager-comment" *ngIf="request.managerComment">
+                    <mat-icon>comment</mat-icon>
+                    <div>
+                      <strong>Raison du rejet:</strong>
+                      <p>{{ request.managerComment }}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </mat-card-content>
+  </mat-card>
+</div>

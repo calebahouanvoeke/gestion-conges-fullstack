@@ -1,0 +1,140 @@
+<div class="calendar-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>calendar_month</mat-icon>
+        Calendrier de l'Équipe
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div *ngIf="loading" class="loading">
+        <mat-spinner></mat-spinner>
+        <p>Chargement du calendrier...</p>
+      </div>
+
+      <div *ngIf="!loading" class="calendar-content">
+        <!-- Controls -->
+        <div class="calendar-controls">
+          <div class="month-navigation">
+            <button mat-icon-button (click)="previousMonth()">
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            
+            <div class="month-selector">
+              <mat-form-field appearance="outline">
+                <mat-select [(ngModel)]="selectedMonth" (selectionChange)="onMonthChange()">
+                  <mat-option *ngFor="let month of months; let i = index" [value]="i">
+                    {{ month }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline">
+                <mat-select [(ngModel)]="selectedYear" (selectionChange)="onMonthChange()">
+                  <mat-option *ngFor="let year of years" [value]="year">
+                    {{ year }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            
+            <button mat-icon-button (click)="nextMonth()">
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+
+          <button mat-raised-button color="primary" (click)="goToToday()">
+            <mat-icon>today</mat-icon>
+            Aujourd'hui
+          </button>
+        </div>
+
+        <!-- Calendar Grid -->
+        <div class="calendar-grid">
+          <!-- Week Days Header -->
+          <div class="calendar-header">
+            <div *ngFor="let day of weekDays" class="calendar-weekday">
+              {{ day }}
+            </div>
+          </div>
+
+          <!-- Calendar Weeks -->
+          <div class="calendar-body">
+            <div *ngFor="let week of calendar" class="calendar-week">
+              <div *ngFor="let day of week.days" 
+                   class="calendar-day"
+                   [class.other-month]="!day.isCurrentMonth"
+                   [class.weekend]="day.isWeekend"
+                   [class.today]="isToday(day.date)"
+                   [class.has-leaves]="day.leaves.length > 0">
+                
+                <div class="day-number">
+                  {{ day.date.getDate() }}
+                </div>
+
+<div class="day-leaves" *ngIf="day.leaves.length > 0">
+  <div *ngFor="let leave of day.leaves; let i = index" 
+       class="leave-badge"
+       [style.background-color]="getLeaveColor(i)"
+       [matTooltip]="getTooltipText(leave)">
+    <span class="leave-name">{{ getFirstName(leave) }}</span>
+  </div>
+  
+  <div *ngIf="day.leaves.length > 3" class="more-leaves">
+    +{{ day.leaves.length - 3 }}
+  </div>
+</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+       <!-- Légende INTERACTIVE -->
+<div class="calendar-legend">
+  <h4>Filtres d'affichage</h4>
+  <div class="legend-filters">
+    <mat-checkbox [(ngModel)]="showWeekends" (change)="applyFilters()">
+      Afficher les weekends
+    </mat-checkbox>
+    
+    <mat-checkbox [(ngModel)]="showOnlyMyLeaves" (change)="applyFilters()" 
+                  *ngIf="currentUserId">
+      Mes congés uniquement
+    </mat-checkbox>
+  </div>
+
+  <div class="legend-items">
+    <div class="legend-item">
+      <div class="legend-color today-color"></div>
+      <span>Aujourd'hui</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-color weekend-color"></div>
+      <span>Weekend</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-color leave-color"></div>
+      <span>Congés ({{ allLeaves.length }} au total)</span>
+    </div>
+  </div>
+
+  <!-- Statistiques du mois -->
+  <div class="month-stats">
+    <h4>Statistiques du mois</h4>
+    <div class="stats-grid-small">
+      <div class="stat-item">
+        <mat-icon>people</mat-icon>
+        <span>{{ getUniqueEmployees() }} employés en congés</span>
+      </div>
+      <div class="stat-item">
+        <mat-icon>event</mat-icon>
+        <span>{{ getTotalLeaveDays() }} jours de congés</span>
+      </div>
+    </div>
+  </div>
+</div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
