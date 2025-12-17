@@ -1,6 +1,6 @@
 # Application de Gestion des Congés en France
 
-Application Fullstack permettant aux employés d'une entreprise d'effectuer leur demande de congés en toute transparence sans trop de procédure administrative  Projet réalisé à titre personnel.
+Application Fullstack permettant aux employés d'une entreprise d'effectuer leur demande de congés en toute transparence sans trop de procédure administrative. Projet réalisé à titre personnel.
 
 ##  Stack Technique
 
