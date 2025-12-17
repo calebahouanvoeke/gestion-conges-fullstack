@@ -28,7 +28,7 @@ Vous ppuvez tester les différents endpoints via Postman
 ### 2. Lancer le Frontend (Client)
 Dans un terminal, placez-vous dans le dossier frontend :
 ```bash
-cd frontend
+cd leave-management-front
 npm install
 ng serve -o
 
